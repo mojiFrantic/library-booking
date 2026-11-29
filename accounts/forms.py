@@ -30,4 +30,19 @@ class RegisterForm(BootstrapMixin, UserCreationForm):
 
 
 class LoginForm(BootstrapMixin, AuthenticationForm):
+    error_messages = {
+        **AuthenticationForm.error_messages,
+        "invalid_login": (
+            "Please enter a correct username (or email) and password. "
+            "Note that both fields may be case-sensitive."
+        ),
+    }
     captcha = CaptchaField(label="Security code")
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        field = self.fields["username"]
+        field.label = "Username or email"
+        # Emails can be longer than usernames
+        field.max_length = 254
+        field.widget.attrs["maxlength"] = 254
