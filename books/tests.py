@@ -189,7 +189,7 @@ class SimilarBooksTests(TestCase):
         same_author = make_book("Same author")
         same_author.authors.set([a1])
 
-        unrelated = make_book("Unrelated")
+        make_book("Unrelated")
 
         titles = [b.title for b in similar_books(main)]
         # Same author (2) ties with both genres (2); title breaks the tie
@@ -208,14 +208,14 @@ class CommunitySortTests(TestCase):
         return [b.title for b in response.context["books"]]
 
     def test_top_rated_sort_puts_unrated_books_last(self):
-        great, okay, unrated = make_book("Great"), make_book("Okay"), make_book("Unrated")
+        great, okay, _unrated = make_book("Great"), make_book("Okay"), make_book("Unrated")
         u1 = User.objects.create_user("u1", password="x")
         Review.objects.create(user=u1, book=great, rating=5)
         Review.objects.create(user=u1, book=okay, rating=3)
         self.assertEqual(self.titles(sort="top_rated"), ["Great", "Okay", "Unrated"])
 
     def test_popular_sort_uses_borrow_counts(self):
-        popular, quiet, never = make_book("Popular"), make_book("Quiet"), make_book("Never")
+        popular, quiet, _never = make_book("Popular"), make_book("Quiet"), make_book("Never")
         deadline = timezone.now() + timedelta(hours=1)
         for i, book in enumerate([popular, popular, quiet]):
             user = User.objects.create_user(f"reader{i}", password="x")
