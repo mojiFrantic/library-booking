@@ -1,5 +1,6 @@
 from datetime import timedelta
 from functools import partial
+import logging
 
 from django.conf import settings
 from django.core.mail import send_mail
@@ -11,6 +12,8 @@ from books.models import Book
 from . import fines
 from .errors import ReservationError
 from .models import Reservation, WaitlistEntry
+
+logger = logging.getLogger(__name__)
 
 Status = WaitlistEntry.Status
 
@@ -28,23 +31,31 @@ def _send_claim_email(entry_id):
     entry = (
         WaitlistEntry.objects.select_related("user", "book").filter(pk=entry_id).first()
     )
-    if entry is None or not entry.user.email or entry.claim_deadline is None:
+    if entry is None or entry.claim_deadline is None:
+        return
+    if not entry.user.email:
+        logger.warning(
+            "Waitlist email skipped: user %s has no email address.", entry.user
+        )
         return
     deadline = timezone.localtime(entry.claim_deadline)
     link = f"{settings.SITE_URL}{entry.book.get_absolute_url()}"
-    send_mail(
-        subject=f"A copy of '{entry.book.title}' is ready for you",
-        message=(
-            f"Hello {entry.user.username},\n\n"
-            f"A copy of '{entry.book.title}' is now being held for you.\n"
-            f"Please reserve it before {deadline:%b %d, %Y %H:%M}, "
-            "otherwise it will go to the next person in line.\n\n"
-            f"{link}\n"
-        ),
-        from_email=None,
-        recipient_list=[entry.user.email],
-        fail_silently=True,
-    )
+    try:
+        send_mail(
+            subject=f"A copy of '{entry.book.title}' is ready for you",
+            message=(
+                f"Hello {entry.user.username},\n\n"
+                f"A copy of '{entry.book.title}' is now being held for you.\n"
+                f"Please reserve it before {deadline:%b %d, %Y %H:%M}, "
+                "otherwise it will go to the next person in line.\n\n"
+                f"{link}\n"
+            ),
+            from_email=None,
+            recipient_list=[entry.user.email],
+        )
+    except Exception:
+        # A failed email must never break the reservation flow
+        logger.exception("Could not send waitlist email to %s", entry.user.email)
 
 
 def promote_locked(book, now=None):
