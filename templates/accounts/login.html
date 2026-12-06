@@ -1,6 +1,8 @@
 {% extends "base.html" %}
 {% block title %}Log in{% endblock %}
 {% block content %}
+  <section class="card auth-panel">
+  <div class="page-kicker">Welcome back</div>
   <h2>Log in</h2>
   <form method="post">
     {% csrf_token %}
@@ -8,4 +10,5 @@
     <button class="btn btn-primary">Log in</button>
     <a href="{% url 'accounts:password_reset' %}" class="ms-3">Forgot your password?</a>
   </form>
+</section>
 {% endblock %}

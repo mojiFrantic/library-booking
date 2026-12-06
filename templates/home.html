@@ -1,4 +1,69 @@
 {% extends "base.html" %}
+{% block title %}The Reading Room — A library for curious minds{% endblock %}
+{% block main_class %}wide{% endblock %}
 {% block content %}
-  <h1>Welcome to the Library</h1>
+<section class="stage" aria-labelledby="hero-title">
+  <div class="stage-top mono"><span>The Reading Room</span><span>Open shelves — Vol. 01</span></div>
+  <h1 id="hero-title" class="stage-title">
+    <span class="ln"><span>A quieter</span></span>
+    <span class="ln l2"><span>place to</span></span>
+    <span class="ln l3"><span><em>get lost.</em></span></span>
+  </h1>
+  <div class="shelf" aria-hidden="true">
+    <div class="lamp"></div>
+    <div class="spines">
+      <i style="--h:58%;--w:46px;--c:#d8cbb1;--i:0"><b>Field Notes</b></i>
+      <i style="--h:74%;--w:62px;--c:#1c372b;--t:#ece6d4;--i:1"><b>The Art of Noticing</b></i>
+      <i style="--h:66%;--w:40px;--c:#c9a15f;--i:2"><b>Atlas</b></i>
+      <i style="--h:88%;--w:70px;--c:#7a2f27;--t:#ece6d4;--i:3"><b>Slow Rivers</b></i>
+      <i style="--h:62%;--w:50px;--c:#9bbba5;--i:4"><b>Marginalia</b></i>
+      <i class="lean" style="--h:80%;--w:44px;--c:#ece6d4;--i:5"><b>Read Widely</b></i>
+      <i style="--h:70%;--w:58px;--c:#27352c;--t:#c9a15f;--i:6"><b>Night Shift</b></i>
+      <i style="--h:52%;--w:38px;--c:#a65340;--i:7"><b>Almanac</b></i>
+    </div>
+    <div class="plank"></div>
+  </div>
+  <svg class="seal" viewBox="0 0 120 120" aria-hidden="true"><defs><path id="seal-path" d="M60 60m-46 0a46 46 0 1 1 92 0a46 46 0 1 1-92 0"/></defs><text><textPath href="#seal-path">Open shelves ✳ Independent minds ✳ </textPath></text><circle cx="60" cy="60" r="5" fill="currentColor"/></svg>
+  <div class="stage-foot">
+    <p>Somewhere between the first page and the last, the world opens up. Find the book that takes you there.</p>
+    <div class="hero-actions">
+      <a href="{% url 'books:list' %}" class="button-ink">Wander the shelves <span aria-hidden="true">↗</span></a>
+      {% if not user.is_authenticated %}<a href="{% url 'accounts:register' %}" class="text-link">Become a member →</a>
+      {% else %}<a href="{% url 'reservations:mine' %}" class="text-link">Your reading list →</a>{% endif %}
+    </div>
+    <span class="cue mono">Scroll</span>
+  </div>
+</section>
+
+<section class="marquee" aria-label="Library philosophy"><div>
+  {% for i in "ab" %}<span {% if i == "b" %}aria-hidden="true"{% endif %}>Less scrolling, more soul searching.</span><span class="star" aria-hidden="true">✳</span><span {% if i == "b" %}aria-hidden="true"{% endif %}>Independent minds. Open shelves.</span><span class="star" aria-hidden="true">✳</span><span {% if i == "b" %}aria-hidden="true"{% endif %}>Your next chapter awaits.</span><span class="star" aria-hidden="true">✳</span>{% endfor %}
+</div></section>
+
+<section class="home-discover">
+  <div class="discover-heading" data-reveal>
+    <div class="section-index">The collection / 001</div>
+    <h2>Follow your <em>curiosity.</em></h2>
+  </div>
+  <p class="discover-aside" data-reveal style="--d:.15s">From the familiar to the unexpected, the best discovery is the one you didn’t plan to make.</p>
+  <div class="discover-grid">
+    <a class="discover-card discover-card-large" data-reveal href="{% url 'books:list' %}">
+      <span class="discover-number">01</span><span class="discover-symbol" aria-hidden="true">⌕</span>
+      <span class="discover-card-bottom"><strong>Explore the shelves</strong><small>Search by author, subject, or passing thought.</small><b aria-hidden="true">↗</b></span>
+    </a>
+    <a class="discover-card discover-card-reserve" data-reveal style="--d:.12s" href="{% if user.is_authenticated %}{% url 'reservations:mine' %}{% else %}{% url 'accounts:login' %}{% endif %}">
+      <span class="discover-number">02</span><span class="discover-symbol" aria-hidden="true">↗</span>
+      <span class="discover-card-bottom"><strong>Make it yours</strong><small>Reserve a title. Join the queue. Keep the story moving.</small><b aria-hidden="true">↗</b></span>
+    </a>
+    <a class="discover-card discover-card-wishlist" data-reveal style="--d:.24s" href="{% if user.is_authenticated %}{% url 'books:wishlist' %}{% else %}{% url 'accounts:register' %}{% endif %}">
+      <span class="discover-number">03</span><span class="discover-symbol" aria-hidden="true">♡</span>
+      <span class="discover-card-bottom"><strong>Keep close</strong><small>Collect the titles you want to return to.</small><b aria-hidden="true">↗</b></span>
+    </a>
+  </div>
+</section>
+
+<section class="closing-note" data-reveal>
+  <span class="closing-asterisk" aria-hidden="true">✳</span>
+  <p>“A room without books is like a body without a soul.”</p>
+  <span class="closing-credit">— CICERO, ON THE JOY OF READING</span>
+</section>
 {% endblock %}
