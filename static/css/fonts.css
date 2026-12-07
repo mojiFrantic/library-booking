@@ -1,0 +1,28 @@
+/* SELF-HOSTED FONTS - no Google Fonts / no external requests (works inside Iran).
+   Files live in static/fonts/. Load this BEFORE atelier.css. */
+@font-face{font-family:"Instrument Serif";font-style:normal;font-weight:400;font-display:swap;
+  src:url("../fonts/instrument-serif-400.woff") format("woff")}
+@font-face{font-family:"Instrument Serif";font-style:italic;font-weight:400;font-display:swap;
+  src:url("../fonts/instrument-serif-400-italic.woff") format("woff")}
+@font-face{font-family:"Inter";font-style:normal;font-weight:400;font-display:swap;
+  src:url("../fonts/inter-400.woff") format("woff")}
+@font-face{font-family:"Inter";font-style:normal;font-weight:500;font-display:swap;
+  src:url("../fonts/inter-500.woff") format("woff")}
+@font-face{font-family:"Inter";font-style:normal;font-weight:600;font-display:swap;
+  src:url("../fonts/inter-600.woff") format("woff")}
+@font-face{font-family:"DM Mono";font-style:normal;font-weight:400 500;font-display:swap;
+  src:url("../fonts/dm-mono-400.woff") format("woff")}
+/* arrows / hearts / check used in buttons - only these code points are taken from this file */
+@font-face{font-family:"RR Symbols";font-style:normal;font-weight:400;font-display:swap;
+  src:url("../fonts/symbols.woff") format("woff");
+  unicode-range:U+2190-2199,U+2605-2606,U+2661,U+2665,U+2713}
+
+/* PERSIAN: the stacks in atelier.css already list "Vazirmatn" first for Persian text.
+   Until its files are added, browsers use the device's own Persian font (Tahoma / Segoe UI /
+   Noto), which is fine. To get Vazirmatn everywhere:
+     1) download Vazirmatn (free, OFL) and copy its variable woff2 to static/fonts/Vazirmatn.woff2
+     2) uncomment the block below (collectstatic fails if the file is referenced but missing).
+@font-face{font-family:"Vazirmatn";font-style:normal;font-weight:100 900;font-display:swap;
+  src:url("../fonts/Vazirmatn.woff2") format("woff2");
+  unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F}
+*/
