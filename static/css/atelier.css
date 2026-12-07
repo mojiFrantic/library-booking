@@ -248,3 +248,49 @@ img.captcha{display:block;height:2.4rem;width:auto;border-radius:2px;flex:none}
 .list-group-item>span:last-child{flex:none;white-space:nowrap}
 @media(max-width:560px){.list-group-item{flex-wrap:wrap}.list-group-item>span:last-child{white-space:normal}}
 .navbar .container,.site-footer .container{max-width:1480px!important;margin-inline:auto}
+
+
+/* ===== Mobile navigation: hamburger + slide-in drawer =====
+   Everything that changes behaviour is scoped to .js (set in <head>), so with
+   JavaScript disabled the old scrolling link row keeps working. */
+.nav-toggle,.nav-backdrop{display:none}
+.nav-open,.nav-open body{overflow:hidden}
+
+@media(max-width:820px){
+  /* backdrop-filter would make the navbar the containing block of the fixed drawer, so it is dropped here */
+  .js .navbar{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(11,16,14,.96)!important}
+  .js .navbar .container{flex-direction:row;flex-wrap:nowrap;align-items:center;justify-content:space-between}
+  .js .navbar-brand{min-width:0}
+
+  /* hamburger button */
+  .js .nav-toggle{position:relative;z-index:70;display:block;flex:none;width:2.75rem;height:2.75rem;padding:0;
+    background:transparent;border:1px solid var(--line);border-radius:50%;color:var(--bone);cursor:pointer;transition:border-color .3s}
+  .js .nav-toggle:hover{border-color:var(--vermilion)}
+  .js .nav-toggle:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+  .js .nav-toggle span{position:absolute;left:50%;top:50%;width:1.15rem;height:2px;margin:-1px 0 0 -.575rem;
+    background:currentColor;border-radius:2px;transition:transform .35s var(--ease),opacity .2s}
+  .js .nav-toggle span:nth-child(1){transform:translateY(-6px)}
+  .js .nav-toggle span:nth-child(3){transform:translateY(6px)}
+  .js.nav-open .nav-toggle span:nth-child(1){transform:rotate(45deg)}
+  .js.nav-open .nav-toggle span:nth-child(2){opacity:0}
+  .js.nav-open .nav-toggle span:nth-child(3){transform:rotate(-45deg)}
+
+  /* drawer (opens from the right edge; use left:0 / translateX(-100%) / border-right for a left drawer) */
+  .js .navbar .nav-links{position:fixed;top:0;right:0;bottom:0;z-index:60;width:min(86vw,22rem);
+    display:flex;flex-direction:column;flex-wrap:nowrap;align-items:stretch;justify-content:flex-start;gap:0;
+    padding:5.5rem 1.5rem 2rem;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;
+    background:#0d1411;border-left:1px solid var(--line);
+    transform:translateX(100%);visibility:hidden;transition:transform .4s var(--ease),visibility 0s .4s}
+  .js.nav-open .navbar .nav-links{transform:none;visibility:visible;transition:transform .4s var(--ease),visibility 0s}
+
+  .js .navbar .nav-links>a:not(.btn){display:block;padding:1.1rem 0;border-bottom:1px solid var(--line);font-size:.8rem;letter-spacing:.14em}
+  .js .navbar .nav-links>a:not(.btn)::after{display:none}
+  .js .navbar .nav-links>a:not(.btn):hover{color:var(--gold)}
+  .js .navbar .nav-links>.btn,.js .navbar .nav-links>form{margin-top:.9rem}
+  .js .navbar .nav-links .btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:2.9rem;padding:0 1rem;font-size:.75rem}
+
+  /* dimmed backdrop, click to close */
+  .js .nav-backdrop{display:block;position:fixed;inset:0;z-index:55;background:rgba(5,8,7,.7);opacity:0;pointer-events:none;transition:opacity .4s var(--ease)}
+  .js.nav-open .nav-backdrop{opacity:1;pointer-events:auto}
+}
+@media(prefers-reduced-motion:reduce){.js .navbar .nav-links,.js .nav-toggle span,.js .nav-backdrop{transition-duration:.01ms!important}}

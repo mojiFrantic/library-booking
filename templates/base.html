@@ -23,7 +23,10 @@
       <span class="brand-mark" aria-hidden="true"></span>
       <span>The Reading Room <small class="d-block fw-normal brand-tagline">A place for stories</small></span>
     </a>
-    <div class="nav-links">
+    <button type="button" class="nav-toggle" id="navToggle" aria-controls="primaryNav" aria-expanded="false" aria-label="Open menu">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="nav-links" id="primaryNav">
       <a href="{% url 'books:list' %}">Explore books</a>
       {% if user.is_authenticated %}
         {% if user.is_library_staff %}<a href="{% url 'dashboard:home' %}">Staff desk</a>{% endif %}
@@ -36,6 +39,7 @@
         <a href="{% url 'accounts:register' %}" class="btn btn-sm btn-primary">Join the library</a>
       {% endif %}
     </div>
+    <div class="nav-backdrop" id="navBackdrop"></div>
   </div>
 </nav>
 <main id="main" class="container {% block main_class %}auth-narrow{% endblock %}">
