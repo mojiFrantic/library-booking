@@ -138,7 +138,7 @@ USE_TZ = True
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 STATICFILES_DIRS = [BASE_DIR / "static"]
-MEDIA_URL = "media/"
+MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
 if DEBUG or TESTING:
@@ -211,7 +211,7 @@ if BEHIND_PROXY:
     # Nginx overwrites these headers, so clients cannot forge them.
     # Only enable this when the app is reachable through the proxy alone.
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
-    RATELIMIT_IP_META_KEY = "HTTP_X_REAL_IP"  # django-ratelimit
+    RATELIMIT_IP_META_KEY = "REMOTE_ADDR"  # django-ratelimit
     REST_FRAMEWORK["NUM_PROXIES"] = 1  # DRF throttling
 
 if USE_HTTPS:
