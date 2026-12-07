@@ -2,8 +2,8 @@
 {% block title %}Staff dashboard{% endblock %}
 {% block main_class %}{% endblock %}
 {% block content %}
-  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
-    <h1 class="mb-0">Staff dashboard</h1>
+  <div class="page-heading d-flex flex-wrap justify-content-between align-items-end gap-2">
+    <div><div class="page-kicker">Library operations</div><h1 class="mb-0">Staff dashboard</h1></div>
     <div class="d-flex gap-2">
       <a href="{% url 'dashboard:activity' %}" class="btn btn-outline-secondary btn-sm">Activity log</a>
       <a href="{% url 'admin:index' %}" class="btn btn-outline-dark btn-sm">Admin panel</a>

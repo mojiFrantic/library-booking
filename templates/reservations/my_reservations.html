@@ -2,7 +2,7 @@
 {% block title %}My reservations{% endblock %}
 {% block main_class %}{% endblock %}
 {% block content %}
-  <h1 class="mb-4">My reservations</h1>
+  <div class="page-heading"><div><div class="page-kicker">Your library account</div><h1 class="mb-1">My reservations</h1><p class="page-subtitle">Keep track of pickups, loans, and your place in the queue.</p></div></div>
 
   {% if fine_summary.is_blocked %}
     <div class="alert alert-danger">

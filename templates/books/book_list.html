@@ -2,9 +2,9 @@
 {% block title %}Books{% endblock %}
 {% block main_class %}{% endblock %}
 {% block content %}
-  <h1 class="mb-4">Books</h1>
+  <div class="page-heading"><div><div class="page-kicker">The collection</div><h1 class="mb-1">Books</h1>{% if page_obj %}<div class="mono page-count">{{ page_obj.paginator.count }} title{{ page_obj.paginator.count|pluralize }} on the shelves</div>{% endif %}<p class="page-subtitle">Find your next favorite among the shelves.</p></div></div>
 
-  <form method="get" class="card card-body mb-4">
+  <form method="get" class="card card-body mb-4 filters">
     <div class="row g-3">
       <div class="col-12 col-md-6">
         <label class="form-label" for="{{ filterset.form.q.id_for_label }}">Search</label>

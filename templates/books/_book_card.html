@@ -1,9 +1,12 @@
-<div class="card h-100">
+<div class="card book-card h-100">
   {% if book.cover %}
     <img src="{{ book.cover.url }}" class="card-img-top" alt="Cover of {{ book.title }}">
+  {% else %}
+    <div class="book-cover-placeholder" aria-hidden="true">{{ book.title|slice:":1" }}</div>
   {% endif %}
+  <div class="call-no"><span>№ {{ book.pk|stringformat:"03d" }}</span><span>{{ book.publication_year }}</span></div>
   <div class="card-body">
-    <h5 class="card-title">
+    <h5 class="card-title" dir="auto">
       <a href="{{ book.get_absolute_url }}" class="stretched-link text-decoration-none">{{ book.title }}</a>
     </h5>
     <p class="card-text text-muted mb-2">

@@ -2,16 +2,20 @@
 {% block title %}{{ book.title }}{% endblock %}
 {% block main_class %}{% endblock %}
 {% block content %}
-  <a href="{% url 'books:list' %}" class="btn btn-sm btn-link mb-3">&larr; All books</a>
-  <div class="row g-4">
-    {% if book.cover %}
-      <div class="col-md-4">
-        <img src="{{ book.cover.url }}" class="img-fluid rounded" alt="Cover of {{ book.title }}">
-      </div>
-    {% endif %}
-    <div class="col">
-      <h1>{{ book.title }}</h1>
-      <p class="text-muted mb-1">
+  <a href="{% url 'books:list' %}" class="back-link">&larr; All books</a>
+  <article class="detail">
+    <div class="detail-media">
+      {% if book.cover %}
+        <img src="{{ book.cover.url }}" class="detail-cover" alt="Cover of {{ book.title }}">
+      {% else %}
+        <div class="book-cover-placeholder" aria-hidden="true">{{ book.title|slice:":1" }}</div>
+      {% endif %}
+      <div class="call-no"><span>№ {{ book.pk|stringformat:"03d" }}</span><span>{{ book.publication_year }}</span></div>
+    </div>
+    <div class="detail-body">
+      <div class="page-kicker">Catalogue entry</div>
+      <h1 dir="auto">{{ book.title }}</h1>
+      <p class="byline" dir="auto">
         by {% for author in book.authors.all %}{{ author.name }}{% if not forloop.last %}, {% endif %}{% endfor %}
       </p>
       <p class="mb-2">
@@ -30,15 +34,15 @@
         {% endfor %}
       </p>
 
-      <dl class="row">
-        <dt class="col-sm-3">Published</dt>
-        <dd class="col-sm-9">{{ book.publication_year }}</dd>
+      <dl class="spec">
+        <dt>Published</dt>
+        <dd>{{ book.publication_year }}</dd>
         {% if book.isbn %}
-          <dt class="col-sm-3">ISBN</dt>
-          <dd class="col-sm-9">{{ book.isbn }}</dd>
+          <dt>ISBN</dt>
+          <dd>{{ book.isbn }}</dd>
         {% endif %}
-        <dt class="col-sm-3">Availability</dt>
-        <dd class="col-sm-9">
+        <dt>Availability</dt>
+        <dd>
           {% if book.is_available %}
             <span class="badge text-bg-success">Available</span>
             {{ book.available_copies }} of {{ book.total_copies }} copies
@@ -102,10 +106,10 @@
 
       {% if book.summary %}
         <h2 class="h5">Summary</h2>
-        {{ book.summary|linebreaks }}
+        <div class="summary" dir="auto">{{ book.summary|linebreaks }}</div>
       {% endif %}
     </div>
-  </div>
+  </article>
 
   <hr class="my-5">
 
@@ -142,12 +146,12 @@
     {% endif %}
 
     {% for review in reviews %}
-      <div class="border-bottom py-3">
+      <div class="border-bottom py-3 review">
         <div>
           <span class="text-warning">&#9733;</span> <strong>{{ review.rating }}/5</strong>
           <span class="text-muted small ms-2">{{ review.user.username }} &middot; {{ review.created_at|date:"M d, Y" }}</span>
         </div>
-        {% if review.text %}<div>{{ review.text|linebreaksbr }}</div>{% endif %}
+        {% if review.text %}<div dir="auto">{{ review.text|linebreaksbr }}</div>{% endif %}
       </div>
     {% empty %}
       <p class="text-muted">No reviews yet. Be the first to review this book.</p>
