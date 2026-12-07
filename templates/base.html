@@ -6,8 +6,9 @@
   <script>document.documentElement.className="js"</script>
   <title>{% block title %}Library{% endblock %}</title>
   <meta name="theme-color" content="#0b100e">
-  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,200..700,0..100,0..1;1,9..144,200..700,0..100,0..1&family=Instrument+Sans:wght@400..600&family=Vazirmatn:wght@300..600&display=swap" rel="stylesheet">
+  <link rel="preload" href="{% static 'fonts/instrument-serif-400.woff' %}" as="font" type="font/woff" crossorigin>
+  <link rel="preload" href="{% static 'fonts/inter-400.woff' %}" as="font" type="font/woff" crossorigin>
+  <link href="{% static 'css/fonts.css' %}" rel="stylesheet">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📚</text></svg>">
   <link href="{% static 'css/bootstrap.min.css' %}" rel="stylesheet">
   <link href="{% static 'css/library-theme.css' %}" rel="stylesheet">

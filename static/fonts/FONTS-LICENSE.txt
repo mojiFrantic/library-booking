@@ -1,0 +1,9 @@
+Self-hosted fonts (so the site never depends on Google Fonts, which is
+unreliable / filtered in Iran). Subsetted to Latin and converted to WOFF.
+
+  Instrument Serif   (c) Instrument, Rodrigo Fuenzalida, Jordan Egstad   SIL OFL 1.1
+  Inter              (c) The Inter Project Authors (Rasmus Andersson)    SIL OFL 1.1
+  DM Mono            (c) The DM Mono Project Authors (Colophon)          SIL OFL 1.1
+
+The SIL Open Font License 1.1 allows free use, embedding and redistribution.
+Full text: https://openfontlicense.org  (a copy for DM Mono is in DMMono-OFL.txt).
