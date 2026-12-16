@@ -92,19 +92,6 @@ class BookQuerySet(models.QuerySet):
             ),
         )
 
-        return self.annotate(
-            reserved_count=_count_by_book(Reservation.objects.active()),
-        ).annotate(
-            available_count=Greatest(
-                ExpressionWrapper(
-                    F("total_copies") - F("reserved_count"),
-                    output_field=IntegerField(),
-                ),
-                Value(0),
-                output_field=IntegerField(),
-            ),
-        )
-
     def with_ratings(self):
         """Annotate average_rating (None if no reviews) and review_count.
 
