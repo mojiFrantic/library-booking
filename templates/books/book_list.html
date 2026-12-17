@@ -2,19 +2,26 @@
 {% block title %}Books{% endblock %}
 {% block main_class %}{% endblock %}
 {% block content %}
-  <div class="page-heading"><div><div class="page-kicker">The collection</div><h1 class="mb-1">Books</h1>{% if page_obj %}<div class="mono page-count">{{ page_obj.paginator.count }} title{{ page_obj.paginator.count|pluralize }} on the shelves</div>{% endif %}<p class="page-subtitle">Find your next favorite among the shelves.</p></div></div>
+  <div class="page-heading">
+    <div>
+      <div class="page-kicker">The collection</div>
+      <h1>Books</h1>
+      <p class="page-subtitle">Find your next favorite among the shelves.</p>
+    </div>
+    {% if page_obj %}<div class="mono page-count">{{ page_obj.paginator.count }} title{{ page_obj.paginator.count|pluralize }} on the shelves</div>{% endif %}
+  </div>
 
-  <form method="get" class="card card-body mb-4 filters">
+  <form method="get" class="card filters" role="search">
     <div class="row g-3">
       <div class="col-12 col-md-6">
         <label class="form-label" for="{{ filterset.form.q.id_for_label }}">Search</label>
         {{ filterset.form.q }}
       </div>
-      <div class="col-6 col-md-3">
+      <div class="col-12 col-sm-6 col-md-3">
         <label class="form-label" for="{{ filterset.form.sort.id_for_label }}">Sort by</label>
         {{ filterset.form.sort }}
       </div>
-      <div class="col-6 col-md-3">
+      <div class="col-12 col-sm-6 col-md-3">
         <label class="form-label" for="{{ filterset.form.availability.id_for_label }}">Availability</label>
         {{ filterset.form.availability }}
       </div>
@@ -30,12 +37,12 @@
       <div class="col-6 col-md-2">
         <label class="form-label" for="{{ filterset.form.year_from.id_for_label }}">From year</label>
         {{ filterset.form.year_from }}
-        {% for e in filterset.form.year_from.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+        {% for e in filterset.form.year_from.errors %}<div class="field-error">{{ e }}</div>{% endfor %}
       </div>
       <div class="col-6 col-md-2">
         <label class="form-label" for="{{ filterset.form.year_to.id_for_label }}">To year</label>
         {{ filterset.form.year_to }}
-        {% for e in filterset.form.year_to.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+        {% for e in filterset.form.year_to.errors %}<div class="field-error">{{ e }}</div>{% endfor %}
       </div>
       <div class="col-12 col-md-2 d-flex align-items-end gap-2">
         <button class="btn btn-primary flex-fill">Apply</button>
@@ -45,10 +52,10 @@
   </form>
 
   {% if books %}
-    <p class="text-muted small">{{ page_obj.paginator.count }} book{{ page_obj.paginator.count|pluralize }} found</p>
-    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-4">
+    <p class="text-muted small mb-3">{{ page_obj.paginator.count }} book{{ page_obj.paginator.count|pluralize }} found</p>
+    <div class="book-grid">
       {% for book in books %}
-        <div class="col">{% include "books/_book_card.html" %}</div>
+        <div class="book-cell">{% include "books/_book_card.html" %}</div>
       {% endfor %}
     </div>
     {% include "books/_pagination.html" %}

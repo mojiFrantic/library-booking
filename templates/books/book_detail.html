@@ -2,14 +2,16 @@
 {% block title %}{{ book.title }}{% endblock %}
 {% block main_class %}{% endblock %}
 {% block content %}
-  <a href="{% url 'books:list' %}" class="back-link">&larr; All books</a>
+  <a href="{% url 'books:list' %}" class="back-link"><svg class="ic ic-dir" style="transform:scaleX(-1)" aria-hidden="true"><use href="#i-arrow-right"/></svg>All books</a>
   <article class="detail">
     <div class="detail-media">
-      {% if book.cover %}
-        <img src="{{ book.cover.url }}" class="detail-cover" alt="Cover of {{ book.title }}">
-      {% else %}
-        <div class="book-cover-placeholder" aria-hidden="true">{{ book.title|slice:":1" }}</div>
-      {% endif %}
+      <div class="cover">
+        {% if book.cover %}
+          <img src="{{ book.cover.url }}" alt="Cover of {{ book.title }}">
+        {% else %}
+          <div class="cover-ph {% if book.pk|divisibleby:3 %}c3{% elif book.pk|add:1|divisibleby:3 %}c2{% endif %}" aria-hidden="true"><span>{{ book.title|slice:":1" }}</span></div>
+        {% endif %}
+      </div>
       <div class="call-no"><span>№ {{ book.pk|stringformat:"03d" }}</span><span>{{ book.publication_year }}</span></div>
     </div>
     <div class="detail-body">
@@ -18,9 +20,9 @@
       <p class="byline" dir="auto">
         by {% for author in book.authors.all %}{{ author.name }}{% if not forloop.last %}, {% endif %}{% endfor %}
       </p>
-      <p class="mb-2">
+      <p class="rating-line">
         {% if book.review_count %}
-          <span class="text-warning">&#9733;</span>
+          <svg class="ic ic-fill" aria-hidden="true"><use href="#i-star"/></svg>
           <strong>{{ book.average_rating|floatformat:1 }}</strong> / 5
           <a href="#reviews" class="text-muted small">({{ book.review_count }} review{{ book.review_count|pluralize }})</a>
         {% else %}
@@ -28,11 +30,11 @@
         {% endif %}
       </p>
 
-      <p>
-        {% for genre in book.genres.all %}
-          <span class="badge text-bg-light border">{{ genre.name }}</span>
-        {% endfor %}
+      {% if book.genres.all %}
+      <p class="chips">
+        {% for genre in book.genres.all %}<span class="chip">{{ genre.name }}</span>{% endfor %}
       </p>
+      {% endif %}
 
       <dl class="spec">
         <dt>Published</dt>
@@ -52,14 +54,14 @@
         </dd>
       </dl>
 
-      <div class="mb-4 d-flex flex-wrap gap-2 align-items-start">
+      <div class="actions">
         {% if user_reservation %}
-          <div class="alert alert-info mb-0">
+          <div class="alert alert-info">
             You have reserved this book.
             <a href="{% url 'reservations:mine' %}" class="alert-link">View my reservations</a>
           </div>
         {% elif user_hold %}
-          <div class="alert alert-success mb-0">
+          <div class="alert alert-success">
             <strong>A copy is being held for you!</strong>
             Reserve it before {{ user_hold.claim_deadline|date:"M d, Y H:i" }}.
             <form method="post" action="{% url 'reservations:reserve' book.pk %}" class="mt-2">
@@ -68,14 +70,14 @@
             </form>
           </div>
         {% elif not user.is_authenticated %}
-          <a href="{% url 'accounts:login' %}?next={{ request.path }}" class="btn btn-primary">Log in to reserve</a>
+          <a href="{% url 'accounts:login' %}?next={{ request.path }}" class="btn btn-primary btn-lg">Log in to reserve</a>
         {% elif book.is_available %}
           <form method="post" action="{% url 'reservations:reserve' book.pk %}">
             {% csrf_token %}
-            <button class="btn btn-primary">Reserve this book</button>
+            <button class="btn btn-primary btn-lg">Reserve this book</button>
           </form>
         {% elif user_waitlist_entry %}
-          <div class="alert alert-secondary mb-0">
+          <div class="alert alert-secondary">
             You are number {{ user_waitlist_entry.position }} in the waitlist.
             <form method="post" action="{% url 'reservations:waitlist_leave' user_waitlist_entry.pk %}" class="mt-2">
               {% csrf_token %}
@@ -85,7 +87,7 @@
         {% else %}
           <form method="post" action="{% url 'reservations:waitlist_join' book.pk %}">
             {% csrf_token %}
-            <button class="btn btn-secondary">Join the waitlist</button>
+            <button class="btn btn-secondary btn-lg">Join the waitlist</button>
           </form>
           {% if waitlist_length %}
             <span class="text-muted small align-self-center">
@@ -97,7 +99,8 @@
         {% if user.is_authenticated %}
           <form method="post" action="{% url 'books:wishlist_toggle' book.pk %}">
             {% csrf_token %}
-            <button class="btn btn-outline-secondary">
+            <button class="btn btn-outline-secondary btn-lg">
+              <svg class="ic" aria-hidden="true"><use href="#i-heart"/></svg>
               {% if in_wishlist %}Remove from wishlist{% else %}Add to wishlist{% endif %}
             </button>
           </form>
@@ -111,7 +114,7 @@
     </div>
   </article>
 
-  <hr class="my-5">
+  <hr>
 
   <section id="reviews">
     <h2 class="h4 mb-3">Reviews</h2>
@@ -124,11 +127,11 @@
         <h3 class="h6">{% if my_review %}Edit your review{% else %}Write a review{% endif %}</h3>
         <form method="post" action="{% url 'reviews:save' book.pk %}">
           {% csrf_token %}
-          <div class="mb-3">
+          <div class="field">
             <label class="form-label" for="{{ review_form.rating.id_for_label }}">Rating</label>
             {{ review_form.rating }}
           </div>
-          <div class="mb-3">
+          <div class="field">
             <label class="form-label" for="{{ review_form.text.id_for_label }}">Comment</label>
             {{ review_form.text }}
           </div>
@@ -146,10 +149,10 @@
     {% endif %}
 
     {% for review in reviews %}
-      <div class="border-bottom py-3 review">
-        <div>
-          <span class="text-warning">&#9733;</span> <strong>{{ review.rating }}/5</strong>
-          <span class="text-muted small ms-2">{{ review.user.username }} &middot; {{ review.created_at|date:"M d, Y" }}</span>
+      <div class="review">
+        <div class="meta">
+          <span><svg class="ic ic-fill" aria-hidden="true"><use href="#i-star"/></svg> <strong>{{ review.rating }}/5</strong></span>
+          <span class="text-muted small">{{ review.user.username }} &middot; {{ review.created_at|date:"M d, Y" }}</span>
         </div>
         {% if review.text %}<div dir="auto">{{ review.text|linebreaksbr }}</div>{% endif %}
       </div>
@@ -159,12 +162,12 @@
   </section>
 
   {% if similar_books %}
-    <hr class="my-5">
+    <hr>
     <section>
-      <h2 class="h4 mb-3">Similar books</h2>
-      <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-4">
+      <h2 class="h4 mb-4">Similar books</h2>
+      <div class="book-grid">
         {% for book in similar_books %}
-          <div class="col">{% include "books/_book_card.html" %}</div>
+          <div class="book-cell">{% include "books/_book_card.html" %}</div>
         {% endfor %}
       </div>
     </section>

@@ -8,7 +8,7 @@
     {% csrf_token %}
     {% include "_form.html" %}
     <button class="btn btn-primary">Log in</button>
-    <a href="{% url 'accounts:password_reset' %}" class="ms-3">Forgot your password?</a>
+    <a href="{% url 'accounts:password_reset' %}" class="ms-3 d-inline-block mt-2">Forgot your password?</a>
   </form>
 </section>
 {% endblock %}

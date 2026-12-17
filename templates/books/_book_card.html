@@ -1,31 +1,30 @@
-<div class="card book-card h-100">
-  {% if book.cover %}
-    <img src="{{ book.cover.url }}" class="card-img-top" alt="Cover of {{ book.title }}">
-  {% else %}
-    <div class="book-cover-placeholder" aria-hidden="true">{{ book.title|slice:":1" }}</div>
-  {% endif %}
-  <div class="call-no"><span>№ {{ book.pk|stringformat:"03d" }}</span><span>{{ book.publication_year }}</span></div>
-  <div class="card-body">
-    <h5 class="card-title" dir="auto">
-      <a href="{{ book.get_absolute_url }}" class="stretched-link text-decoration-none">{{ book.title }}</a>
-    </h5>
-    <p class="card-text text-muted mb-2">
-      {% for author in book.authors.all %}{{ author.name }}{% if not forloop.last %}, {% endif %}{% endfor %}
-    </p>
-    <p class="card-text small text-muted mb-2">{{ book.publication_year }}</p>
-    <p class="card-text small mb-2">
-      {% if book.review_count %}
-        <span class="text-warning">&#9733;</span>
-        {{ book.average_rating|floatformat:1 }}
-        <span class="text-muted">({{ book.review_count }})</span>
-      {% else %}
-        <span class="text-muted">No reviews yet</span>
-      {% endif %}
-    </p>
+<article class="card book-card">
+  <div class="cover">
+    {% if book.cover %}
+      <img src="{{ book.cover.url }}" alt="Cover of {{ book.title }}" loading="lazy">
+    {% else %}
+      <div class="cover-ph {% if book.pk|divisibleby:3 %}c3{% elif book.pk|add:1|divisibleby:3 %}c2{% endif %}" aria-hidden="true"><span>{{ book.title|slice:":1" }}</span></div>
+    {% endif %}
     {% if book.is_available %}
       <span class="badge text-bg-success">Available ({{ book.available_copies }} of {{ book.total_copies }})</span>
     {% else %}
       <span class="badge text-bg-secondary">Unavailable</span>
     {% endif %}
   </div>
-</div>
+  <div class="call-no"><span>№ {{ book.pk|stringformat:"03d" }}</span><span>{{ book.publication_year }}</span></div>
+  <div class="card-body">
+    <h3 class="card-title" dir="auto">
+      <a href="{{ book.get_absolute_url }}" class="stretched-link">{{ book.title }}</a>
+    </h3>
+    <p class="card-text" dir="auto">{% for author in book.authors.all %}{{ author.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+    <p class="card-text small rating">
+      {% if book.review_count %}
+        <svg class="ic ic-fill" aria-hidden="true"><use href="#i-star"/></svg>
+        {{ book.average_rating|floatformat:1 }}
+        <span class="text-muted">({{ book.review_count }})</span>
+      {% else %}
+        <span class="text-muted">No reviews yet</span>
+      {% endif %}
+    </p>
+  </div>
+</article>

@@ -2,9 +2,9 @@
 {% block title %}Activity log{% endblock %}
 {% block main_class %}{% endblock %}
 {% block content %}
-  <div class="page-heading d-flex flex-wrap justify-content-between align-items-end gap-2">
-    <div><div class="page-kicker">Library operations</div><h1 class="mb-0">Activity log</h1></div>
-    <a href="{% url 'dashboard:home' %}" class="btn btn-outline-secondary btn-sm">&larr; Dashboard</a>
+  <div class="page-heading">
+    <div><div class="page-kicker">Library operations</div><h1>Activity log</h1></div>
+    <a href="{% url 'dashboard:home' %}" class="btn btn-outline-secondary btn-sm"><svg class="ic ic-dir" style="transform:scaleX(-1)" aria-hidden="true"><use href="#i-arrow-right"/></svg>Dashboard</a>
   </div>
 
   <form method="get" class="row g-2 mb-4">
@@ -24,18 +24,18 @@
 
   {% if entries %}
     <div class="table-responsive">
-      <table class="table table-sm align-middle">
+      <table class="table table-stack table-sm align-middle">
         <thead>
           <tr><th>When</th><th>Who</th><th>Action</th><th>Object</th><th>Details</th></tr>
         </thead>
         <tbody>
           {% for entry in entries %}
             <tr>
-              <td class="text-nowrap">{{ entry.created_at|date:"M d, Y H:i" }}</td>
-              <td>{{ entry.actor.username|default:"(deleted user)" }}</td>
-              <td>{{ entry.get_action_display }}</td>
-              <td>{{ entry.object_repr }}</td>
-              <td class="text-muted small">{{ entry.details }}</td>
+              <td data-label="When" class="text-nowrap">{{ entry.created_at|date:"M d, Y H:i" }}</td>
+              <td data-label="Who">{{ entry.actor.username|default:"(deleted user)" }}</td>
+              <td data-label="Action">{{ entry.get_action_display }}</td>
+              <td data-label="Object">{{ entry.object_repr }}</td>
+              <td data-label="Details" class="text-muted small">{{ entry.details }}</td>
             </tr>
           {% endfor %}
         </tbody>
