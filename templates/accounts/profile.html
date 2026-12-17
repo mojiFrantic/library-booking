@@ -2,9 +2,9 @@
 {% block title %}Profile{% endblock %}
 {% block main_class %}{% endblock %}
 {% block content %}
-  <div class="page-heading"><div><div class="page-kicker">Your library account</div><h1 class="mb-1">{{ user.username }}</h1></div></div>
+  <div class="page-heading"><div><div class="page-kicker">Your library account</div><h1>{{ user.username }}</h1></div></div>
 
-  <dl class="spec mb-4">
+  <dl class="spec">
     <dt>Username</dt>
     <dd>{{ user.username }}</dd>
     {% if user.email %}
@@ -28,27 +28,10 @@
     </div>
   {% endif %}
 
-  <div class="row g-3 mb-4">
-    <div class="col-4">
-      <div class="card card-body text-center">
-        <div class="fs-3">{{ active_loans|length }}</div>
-        <div class="small text-muted">Books borrowed now</div>
-      </div>
-    </div>
-    <div class="col-4">
-      <a href="{% url 'books:wishlist' %}" class="text-decoration-none">
-        <div class="card card-body text-center">
-          <div class="fs-3">{{ wishlist_count }}</div>
-          <div class="small text-muted">Wishlist</div>
-        </div>
-      </a>
-    </div>
-    <div class="col-4">
-      <div class="card card-body text-center">
-        <div class="fs-3">{{ review_count }}</div>
-        <div class="small text-muted">Reviews written</div>
-      </div>
-    </div>
+  <div class="stat-grid">
+    <div class="card stat"><div class="num">{{ active_loans|length }}</div><div class="lbl">Books borrowed now</div></div>
+    <a href="{% url 'books:wishlist' %}" class="card stat"><div class="num">{{ wishlist_count }}</div><div class="lbl">Wishlist</div></a>
+    <div class="card stat"><div class="num">{{ review_count }}</div><div class="lbl">Reviews written</div></div>
   </div>
 
   {% if active_loans %}

@@ -1,56 +1,137 @@
 {% load static %}<!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark" data-bs-theme="dark">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <script>document.documentElement.className="js"</script>
-  <title>{% block title %}Library{% endblock %}</title>
-  <meta name="theme-color" content="#0b100e">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#0b0a09">
+  {# Runs before first paint: applies the saved theme (dark by default) so there is no flash. #}
+  <script>
+    (function () {
+      var d = document.documentElement, t = "dark";
+      d.classList.add("js");
+      try { var s = localStorage.getItem("rr-theme"); if (s === "light" || s === "dark") t = s; } catch (e) {}
+      d.setAttribute("data-theme", t);
+      d.setAttribute("data-bs-theme", t);
+      var m = document.querySelector('meta[name="theme-color"]');
+      if (m) m.setAttribute("content", t === "light" ? "#f5f0e6" : "#0b0a09");
+    })();
+  </script>
+  <title>{% block title_full %}{% block title %}Library{% endblock %} · The Reading Room{% endblock %}</title>
+  {% block meta %}{% endblock %}
   <link rel="preload" href="{% static 'fonts/instrument-serif-400.woff' %}" as="font" type="font/woff" crossorigin>
   <link rel="preload" href="{% static 'fonts/inter-400.woff' %}" as="font" type="font/woff" crossorigin>
   <link href="{% static 'css/fonts.css' %}" rel="stylesheet">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📚</text></svg>">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b0a09'/%3E%3Cpath d='M10 20c9-5 17-4 22 1 5-5 13-6 22-1v26c-9-5-17-4-22 1-5-5-13-6-22-1z M32 21v26' fill='none' stroke='%23d4ad63' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link href="{% static 'css/bootstrap.min.css' %}" rel="stylesheet">
-  <link href="{% static 'css/library-theme.css' %}" rel="stylesheet">
-  <link href="{% static 'css/atelier.css' %}" rel="stylesheet">
+  <link href="{% static 'css/luxe.css' %}?v=3" rel="stylesheet">
+  {% block head_extra %}{% endblock %}
   <script src="{% static 'js/form-helpers.js' %}" defer></script>
-  <script src="{% static 'js/atelier.js' %}" defer></script>
+  <script src="{% static 'js/luxe.js' %}" defer></script>
+  {% block extra_js %}{% endblock %}
 </head>
-<body data-captcha-refresh-url="{% url 'captcha-refresh' %}">
-<a class="skip" href="#main">Skip to content</a>
-<nav class="navbar mb-4">
-  <div class="container">
-    <a class="navbar-brand" href="{% url 'home' %}">
-      <span class="brand-mark" aria-hidden="true"></span>
-      <span>The Reading Room <small class="d-block fw-normal brand-tagline">A place for stories</small></span>
-    </a>
-    <button type="button" class="nav-toggle" id="navToggle" aria-controls="primaryNav" aria-expanded="false" aria-label="Open menu">
-      <span></span><span></span><span></span>
-    </button>
-    <div class="nav-links" id="primaryNav">
-      <a href="{% url 'books:list' %}">Explore books</a>
-      {% if user.is_authenticated %}
-        {% if user.is_library_staff %}<a href="{% url 'dashboard:home' %}">Staff desk</a>{% endif %}
-        <a href="{% url 'reservations:mine' %}">My reservations</a>
-        <a href="{% url 'books:wishlist' %}">Wishlist</a>
-        <a href="{% url 'accounts:profile' %}" class="btn btn-sm btn-outline-secondary">{{ user.username }}</a>
-        <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="btn btn-sm btn-outline-danger">Log out</button></form>
-      {% else %}
-        <a href="{% url 'accounts:login' %}" class="btn btn-sm btn-outline-primary">Log in</a>
-        <a href="{% url 'accounts:register' %}" class="btn btn-sm btn-primary">Join the library</a>
-      {% endif %}
+<body class="{% block body_class %}{% endblock %}" data-captcha-refresh-url="{% url 'captcha-refresh' %}">
+
+  {# Icon sprite — referenced as <svg class="ic"><use href="#i-name"/></svg> #}
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M2 5.5C4.5 4 8 4 12 6.5c4-2.5 7.5-2.5 10-1v13c-2.5-1.5-6-1.5-10 1-4-2.5-7.5-2.5-10-1z"/><path d="M12 6.5v13"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.4-9.3-9.3C1.5 8 3.4 5 6.6 5c2 0 3.5 1.2 5.4 3.2C13.9 6.2 15.4 5 17.4 5c3.2 0 5.1 3 3.9 6.2-1.8 4.9-9.3 9.3-9.3 9.3z"/></symbol>
+    <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6 3.5h12v17l-6-4-6 4z"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 5.2a3.2 3.2 0 0 1 0 5.6M18 14.4c2 .8 3.5 2.8 3.5 5.6"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a6.8 6.8 0 0 0 10.7 10.7z"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3.5 2.5 20h19z"/><path d="M12 10v4.5M12 17.5v.01"/></symbol>
+  </svg>
+
+  <a class="skip" href="#main">Skip to content</a>
+
+  {% block header %}
+  {% url 'home' as u_home %}{% url 'books:list' as u_books %}{% url 'reservations:mine' as u_res %}{% url 'books:wishlist' as u_wish %}{% url 'accounts:login' as u_login %}
+  <header class="site-header" id="siteHeader">
+    <div class="wrap bar">
+      <a class="brand" href="{% url 'home' %}" aria-label="The Reading Room — home">
+        <span class="brand-mark" aria-hidden="true"><svg class="ic"><use href="#i-book"/></svg></span>
+        <span class="brand-text"><b>The Reading Room</b><small>A place for stories</small></span>
+      </a>
+
+      <nav class="primary" id="primaryNav" aria-label="Primary">
+        <a href="{% url 'books:list' %}" {% if request.path == u_books %}aria-current="page"{% endif %}>Books</a>
+        {% if user.is_authenticated %}
+          <a href="{% url 'reservations:mine' %}" {% if request.path == u_res %}aria-current="page"{% endif %}>My reservations</a>
+          <a href="{% url 'books:wishlist' %}" {% if request.path == u_wish %}aria-current="page"{% endif %}>Wishlist</a>
+          {% if user.is_library_staff %}<a href="{% url 'dashboard:home' %}">Staff dashboard</a>{% endif %}
+          <a class="user-chip" href="{% url 'accounts:profile' %}"><span class="avatar" aria-hidden="true">{{ user.username|slice:":1"|upper }}</span><span>{{ user.username }}</span></a>
+          <form method="post" action="{% url 'accounts:logout' %}">
+            {% csrf_token %}
+            <button class="btn btn-sm btn-outline-secondary">Log out</button>
+          </form>
+        {% else %}
+          <a href="{% url 'accounts:login' %}" {% if request.path == u_login %}aria-current="page"{% endif %}>Log in</a>
+          <a href="{% url 'accounts:register' %}" class="btn btn-sm btn-primary">Join the library</a>
+        {% endif %}
+      </nav>
+
+      <div class="bar-actions">
+        <button type="button" class="icon-btn theme-toggle" data-theme-toggle aria-pressed="true" aria-label="Switch to light theme" title="Switch to light theme">
+          <svg class="ic ic-sun" aria-hidden="true"><use href="#i-sun"/></svg>
+          <svg class="ic ic-moon" aria-hidden="true"><use href="#i-moon"/></svg>
+        </button>
+        <button type="button" class="icon-btn nav-toggle" id="navToggle" aria-controls="primaryNav" aria-expanded="false" aria-label="Open menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
     </div>
     <div class="nav-backdrop" id="navBackdrop"></div>
-  </div>
-</nav>
-<main id="main" class="container {% block main_class %}auth-narrow{% endblock %}">
-  {% if messages %}{% for message in messages %}
-    <div class="alert alert-{{ message.tags }}" role="alert">{{ message }}</div>
-  {% endfor %}{% endif %}
-  {% block content %}{% endblock %}
-</main>
-<footer class="site-footer"><div class="container d-flex flex-wrap justify-content-between gap-2">
-  <span>© The Reading Room — A place for stories</span><span>Discover · Borrow · Return</span>
-</div></footer>
+  </header>
+  {% endblock %}
+
+  {% block main %}
+  <main id="main" class="wrap {% block main_class %}auth-narrow{% endblock %}">
+    {% include "_messages.html" %}
+    {% block content %}{% endblock %}
+  </main>
+  {% endblock %}
+
+  {% block footer %}
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <a class="brand" href="{% url 'home' %}" aria-label="The Reading Room — home">
+            <span class="brand-mark" aria-hidden="true"><svg class="ic"><use href="#i-book"/></svg></span>
+            <span class="brand-text"><b>The Reading Room</b></span>
+          </a>
+          <p class="footer-blurb">An online library for curious minds. Search the shelves, reserve a title and keep what you want to read next.</p>
+        </div>
+        <div>
+          <h3>Explore</h3>
+          <ul>
+            <li><a href="{% url 'books:list' %}">All books</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Account</h3>
+          <ul>
+            {% if user.is_authenticated %}
+              <li><a href="{% url 'reservations:mine' %}">My reservations</a></li>
+              <li><a href="{% url 'books:wishlist' %}">Wishlist</a></li>
+              <li><a href="{% url 'accounts:profile' %}">Profile</a></li>
+            {% else %}
+              <li><a href="{% url 'accounts:login' %}">Log in</a></li>
+              <li><a href="{% url 'accounts:register' %}">Join the library</a></li>
+            {% endif %}
+          </ul>
+        </div>
+      </div>
+      <div class="footer-base"><span>© {% now "Y" %} The Reading Room</span><span>Discover · Borrow · Return</span></div>
+    </div>
+  </footer>
+  {% endblock %}
 </body>
 </html>

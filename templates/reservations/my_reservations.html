@@ -2,10 +2,16 @@
 {% block title %}My reservations{% endblock %}
 {% block main_class %}{% endblock %}
 {% block content %}
-  <div class="page-heading"><div><div class="page-kicker">Your library account</div><h1 class="mb-1">My reservations</h1><p class="page-subtitle">Keep track of pickups, loans, and your place in the queue.</p></div></div>
+  <div class="page-heading">
+    <div>
+      <div class="page-kicker">Your library account</div>
+      <h1>My reservations</h1>
+      <p class="page-subtitle">Keep track of pickups, loans, and your place in the queue.</p>
+    </div>
+  </div>
 
   {% if fine_summary.is_blocked %}
-    <div class="alert alert-danger">
+    <div class="alert alert-danger" role="alert">
       <strong>You have outstanding late fees or overdue books.</strong>
       You cannot reserve books or join waitlists until they are settled.
       <ul class="mb-0 mt-2">
@@ -25,18 +31,18 @@
 
   {% if unpaid_fines %}
     <h2 class="h5">Unpaid fines</h2>
-    <div class="table-responsive mb-4">
-      <table class="table align-middle">
+    <div class="table-responsive mb-5">
+      <table class="table table-stack align-middle">
         <thead>
           <tr><th>Book</th><th>Days overdue</th><th>Amount</th><th>Date</th></tr>
         </thead>
         <tbody>
           {% for fine in unpaid_fines %}
             <tr>
-              <td>{{ fine.reservation.book.title }}</td>
-              <td>{{ fine.days_overdue }}</td>
-              <td>{{ fine_currency }}{{ fine.amount|floatformat:2 }}</td>
-              <td>{{ fine.created_at|date:"M d, Y" }}</td>
+              <td data-label="Book">{{ fine.reservation.book.title }}</td>
+              <td data-label="Days overdue">{{ fine.days_overdue }}</td>
+              <td data-label="Amount">{{ fine_currency }}{{ fine.amount|floatformat:2 }}</td>
+              <td data-label="Date">{{ fine.created_at|date:"M d, Y" }}</td>
             </tr>
           {% endfor %}
         </tbody>
@@ -46,24 +52,24 @@
 
   {% if waitlist_entries %}
     <h2 class="h5">My waitlists</h2>
-    <div class="table-responsive mb-4">
-      <table class="table align-middle">
+    <div class="table-responsive mb-5">
+      <table class="table table-stack align-middle">
         <thead>
           <tr><th>Book</th><th>Status</th><th></th></tr>
         </thead>
         <tbody>
           {% for entry in waitlist_entries %}
             <tr>
-              <td><a href="{{ entry.book.get_absolute_url }}">{{ entry.book.title }}</a></td>
-              <td>
+              <td data-label="Book"><a href="{{ entry.book.get_absolute_url }}">{{ entry.book.title }}</a></td>
+              <td data-label="Status">
                 {% if entry.status == "notified" %}
-                  <span class="badge text-bg-success">Copy held for you</span>
-                  <span class="small text-muted">until {{ entry.claim_deadline|date:"M d, Y H:i" }}</span>
+                  <span><span class="badge text-bg-success">Copy held for you</span>
+                  <span class="small text-muted">until {{ entry.claim_deadline|date:"M d, Y H:i" }}</span></span>
                 {% else %}
                   <span class="badge text-bg-secondary">Number {{ entry.position }} in line</span>
                 {% endif %}
               </td>
-              <td class="text-end">
+              <td class="text-end cell-actions">
                 {% if entry.status == "notified" %}
                   <form method="post" action="{% url 'reservations:reserve' entry.book.pk %}" class="d-inline">
                     {% csrf_token %}
@@ -85,7 +91,7 @@
   <h2 class="h5">Reservations</h2>
   {% if reservations %}
     <div class="table-responsive">
-      <table class="table align-middle">
+      <table class="table table-stack align-middle">
         <thead>
           <tr>
             <th>Book</th>
@@ -98,14 +104,14 @@
         <tbody>
           {% for r in reservations %}
             <tr>
-              <td>
+              <td data-label="Book">
                 {% if r.book.is_deleted %}
                   {{ r.book.title }}
                 {% else %}
                   <a href="{{ r.book.get_absolute_url }}">{{ r.book.title }}</a>
                 {% endif %}
               </td>
-              <td>
+              <td data-label="Status">
                 {% if r.is_overdue %}
                   <span class="badge text-bg-danger">Overdue</span>
                 {% elif r.is_pickup_expired or r.status == "expired" %}
@@ -120,18 +126,19 @@
                   <span class="badge text-bg-secondary">{{ r.get_status_display }}</span>
                 {% endif %}
               </td>
-              <td>{{ r.reserved_at|date:"M d, Y H:i" }}</td>
-              <td>
+              <td data-label="Reserved">{{ r.reserved_at|date:"M d, Y H:i" }}</td>
+              <td data-label="Pick up / Due">
                 {% if r.status == "pending" %}
                   {{ r.pickup_deadline|date:"M d, Y H:i" }}
                 {% elif r.status == "checked_out" %}
-                  {{ r.due_date|date:"M d, Y" }}
-                  {% if r.renewal_count %}<span class="text-muted small">(renewed)</span>{% endif %}
+                  <span>{{ r.due_date|date:"M d, Y" }}
+                  {% if r.renewal_count %}<span class="text-muted small">(renewed)</span>{% endif %}</span>
                 {% else %}
                   &mdash;
                 {% endif %}
               </td>
-              <td class="text-end">
+              {% if r.can_cancel or r.can_renew %}
+              <td class="text-end cell-actions">
                 {% if r.can_cancel %}
                   <form method="post" action="{% url 'reservations:cancel' r.pk %}" class="d-inline">
                     {% csrf_token %}
@@ -145,6 +152,9 @@
                   </form>
                 {% endif %}
               </td>
+              {% else %}
+              <td class="d-none d-md-table-cell"></td>
+              {% endif %}
             </tr>
           {% endfor %}
         </tbody>

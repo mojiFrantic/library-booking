@@ -2,14 +2,20 @@
 {% block title %}My wishlist{% endblock %}
 {% block main_class %}{% endblock %}
 {% block content %}
-  <div class="page-heading"><div><div class="page-kicker">Your saved reads</div><h1 class="mb-1">My wishlist</h1><p class="page-subtitle">A personal shelf of books to come back to.</p></div></div>
+  <div class="page-heading">
+    <div>
+      <div class="page-kicker">Your saved reads</div>
+      <h1>My wishlist</h1>
+      <p class="page-subtitle">A personal shelf of books to come back to.</p>
+    </div>
+  </div>
 
   {% if books %}
-    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-4">
+    <div class="book-grid">
       {% for book in books %}
-        <div class="col">
+        <div class="book-cell">
           {% include "books/_book_card.html" %}
-          <form method="post" action="{% url 'books:wishlist_toggle' book.pk %}" class="mt-2">
+          <form method="post" action="{% url 'books:wishlist_toggle' book.pk %}">
             {% csrf_token %}
             <input type="hidden" name="next" value="{% url 'books:wishlist' %}">
             <button class="btn btn-sm btn-outline-danger w-100">Remove from wishlist</button>
